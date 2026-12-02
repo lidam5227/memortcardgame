@@ -25,5 +25,6 @@
 ■ GitHub 자동 반영
   start-github-sync.bat — 창을 켜 두면 수정 후 몇 초 뒤 push
   push-github-now.bat — 지금 즉시 push
+  kanji-lexicon.js — 단어장 한자 훈·음독 데이터
   Cursor에서 AI가 수정한 뒤에도 hooks가 push 시도 (GitHub 로그인 필요)
   공개 주소: https://lidam5227.github.io/memortcardgame/pc.html

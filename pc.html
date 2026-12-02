@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko" data-layout="pc">
+<html lang="ko" data-layout="mobile">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>일본어 한글 짝맞추기 · PC (오프라인)</title>
+  <title>일본어 한글 짝맞추기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f3eee4;
@@ -78,9 +81,13 @@
     .progress-text { font-size: 0.8rem; margin-top: 4px; }
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       margin-bottom: 14px;
+    }
+    @media (max-width: 400px) {
+      .tabs { gap: 3px; }
+      .tab-btn { font-size: 0.72rem; padding: 8px 2px; }
     }
     .tab-btn {
       font-family: inherit;
@@ -97,6 +104,7 @@
     .tab-btn[data-tab="notebook"].active { background: var(--sky); transform: translate(3px, 3px); box-shadow: none; }
     .tab-btn[data-tab="review"].active { background: var(--blush); transform: translate(3px, 3px); box-shadow: none; }
     .tab-btn[data-tab="shuffle"].active { background: var(--lavender); transform: translate(3px, 3px); box-shadow: none; }
+    .tab-btn[data-tab="wordbook"].active { background: var(--butter); transform: translate(3px, 3px); box-shadow: none; }
     .panel { display: none; }
     .panel.active { display: block; }
     .btn {
@@ -300,7 +308,41 @@
     }
     html[data-layout="pc"] .tabs { margin-bottom: 14px; }
     html[data-layout="pc"] .grade-row { max-width: 760px; margin-left: auto; margin-right: auto; }
+    .wordbook-wrap {
+      background: var(--paper);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 12px 10px 16px;
+      max-height: min(72vh, 640px);
+      overflow-y: auto;
+    }
+    .wb-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .wb-filter .btn { margin: 0; flex: 1; min-width: 4.5rem; font-size: 0.82rem; padding: 8px 6px; }
+    .wb-filter .btn.wb-on { background: var(--butter); }
+    .wb-entry {
+      border: 2px solid var(--border);
+      background: var(--paper);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .wb-head { font-size: 1.02rem; margin-bottom: 8px; line-height: 1.4; }
+    .wb-head .read-sm { font-size: 0.85rem; opacity: 0.88; }
+    .wb-char-row {
+      display: grid;
+      grid-template-columns: 2.2rem 1fr;
+      gap: 4px 8px;
+      align-items: baseline;
+      font-size: 0.88rem;
+      padding: 6px 0 6px 8px;
+      border-left: 4px solid var(--sky);
+      margin-bottom: 4px;
+      background: rgba(169, 197, 218, 0.12);
+    }
+    .wb-char-row .wb-k { font-size: 1.35rem; text-align: center; }
+    .wb-char-row .wb-mean { font-weight: bold; margin-bottom: 2px; }
+    .wb-read-tag { font-size: 0.78rem; opacity: 0.9; }
   </style>
+  <script src="kanji-lexicon.js"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -317,6 +359,7 @@
     <nav class="tabs" role="tablist">
       <button type="button" class="tab-btn active" data-tab="game" role="tab">게임</button>
       <button type="button" class="tab-btn" data-tab="notebook" role="tab">오답노트</button>
+      <button type="button" class="tab-btn" data-tab="wordbook" role="tab">단어장</button>
       <button type="button" class="tab-btn" data-tab="review" role="tab">복습</button>
       <button type="button" class="tab-btn" data-tab="shuffle" role="tab">셔플</button>
     </nav>
@@ -367,6 +410,19 @@
         <button type="button" class="btn" id="nb-ng-btn">틀린 단어 0</button>
       </div>
       <div id="notebook-body"></div>
+    </div>
+  </main>
+
+  <main id="panel-wordbook" class="panel">
+    <p class="help">101개 단어와 한자별 뜻·훈독·음독을 볼 수 있어요. 두 글자 이상 단어는 한자를 나눠서 보여요.</p>
+    <div class="wordbook-wrap">
+      <div class="wb-filter" id="wb-filter">
+        <button type="button" class="btn wb-on" data-wb-level="all">전체</button>
+        <button type="button" class="btn" data-wb-level="0">N5</button>
+        <button type="button" class="btn" data-wb-level="1">N4</button>
+        <button type="button" class="btn" data-wb-level="2">N3</button>
+      </div>
+      <div id="wordbook-body"></div>
     </div>
   </main>
 
@@ -1069,6 +1125,85 @@
   }
 
   let nbShowOk = false;
+  let wbLevel = "all";
+
+  function getHanChars(s) {
+    const out = [];
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charAt(i);
+      if (/\p{Script=Han}/u.test(c)) out.push(c);
+    }
+    return out;
+  }
+
+  function charDetail(kanji) {
+    const lex = typeof KANJI_DETAIL !== "undefined" ? KANJI_DETAIL : {};
+    const d = lex[kanji];
+    if (d) {
+      return {
+        k: kanji,
+        mean: d.mean,
+        kun: d.kun && d.kun !== "—" ? d.kun : "—",
+        on: d.on && d.on !== "—" ? d.on : "—"
+      };
+    }
+    const solo = WORDS.find(function (w) { return w.k === kanji; });
+    if (solo) {
+      return { k: kanji, mean: solo.mean, kun: solo.read, on: "—" };
+    }
+    return { k: kanji, mean: "—", kun: "—", on: "—" };
+  }
+
+  function renderWordbook() {
+    const body = document.getElementById("wordbook-body");
+    body.innerHTML = "";
+    let list = WORDS.slice();
+    if (wbLevel !== "all") {
+      const lv = parseInt(wbLevel, 10);
+      list = list.filter(function (w) { return w.level === lv; });
+    }
+    list.forEach(function (w, i) {
+      const entry = document.createElement("article");
+      entry.className = "wb-entry";
+      const head = document.createElement("div");
+      head.className = "wb-head";
+      head.innerHTML =
+        "<span class='hl c" + (i % 5) + "'><span><strong>" + w.k + "</strong></span></span> " +
+        "<span class='read-sm'>" + w.read + "</span> · " + w.mean;
+      entry.appendChild(head);
+      const chars = getHanChars(w.k);
+      const onlyOne = chars.length <= 1;
+      chars.forEach(function (ch) {
+        const det = charDetail(ch);
+        const row = document.createElement("div");
+        row.className = "wb-char-row";
+        const left = document.createElement("div");
+        left.className = "wb-k";
+        left.textContent = ch;
+        const right = document.createElement("div");
+        const mean = document.createElement("div");
+        mean.className = "wb-mean";
+        mean.textContent = det.mean;
+        const reads = document.createElement("div");
+        reads.className = "wb-read-tag";
+        reads.textContent = "訓 " + det.kun + " · 音 " + det.on;
+        right.appendChild(mean);
+        right.appendChild(reads);
+        row.appendChild(left);
+        row.appendChild(right);
+        entry.appendChild(row);
+      });
+      if (!onlyOne && chars.length >= 2) {
+        const hint = document.createElement("p");
+        hint.className = "ko-dim";
+        hint.style.fontSize = "0.75rem";
+        hint.style.marginTop = "4px";
+        hint.textContent = "한자 " + chars.length + "개로 이루어진 단어";
+        entry.appendChild(hint);
+      }
+      body.appendChild(entry);
+    });
+  }
 
   function renderNotebook() {
     const list = WORDS.filter(nbShowOk ? isOk : isNg);
@@ -1162,6 +1297,7 @@
       document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("active"); });
       document.getElementById("panel-" + tab).classList.add("active");
       if (tab === "notebook") renderNotebook();
+      if (tab === "wordbook") renderWordbook();
       if (tab === "review") renderReview();
     });
   });
@@ -1217,12 +1353,23 @@
   document.getElementById("nb-ok-btn").addEventListener("click", function () { nbShowOk = true; renderNotebook(); });
   document.getElementById("nb-ng-btn").addEventListener("click", function () { nbShowOk = false; renderNotebook(); });
 
+  document.querySelectorAll("#wb-filter .btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      wbLevel = btn.dataset.wbLevel;
+      document.querySelectorAll("#wb-filter .btn").forEach(function (b) {
+        b.classList.toggle("wb-on", b === btn);
+      });
+      renderWordbook();
+    });
+  });
+
   loadAll();
   const ok0 = countOkAll();
   maxGrade = Math.max(maxGrade, gradeFromOk(ok0));
   saveAll();
   updateHeader(true);
   renderNotebook();
+  renderWordbook();
   renderReview();
 })();
   </script>
