@@ -19,7 +19,7 @@
   start-local.bat    → http://127.0.0.1:8080/
 
 ■ 기록
-  단어장·학년 진행은 브라우저에 저장됩니다(localStorage).
+  오답노트·학년 진행은 브라우저에 저장됩니다(localStorage).
   mobile.html과 pc.html은 기록이 따로일 수 있으니 한쪽만 쓰는 것을 권장합니다.
 
 ■ GitHub 자동 반영
