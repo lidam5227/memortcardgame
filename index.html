@@ -328,9 +328,9 @@
   <main id="panel-game" class="panel active">
     <div id="view-difficulty" class="game-view active">
       <p class="help">카드를 뒤집어 위치를 확인해도 괜찮아요. 카드를 모두 맞히면 미니 퀴즈로 예문 빈칸에 맞는 단어를 확인해요. 퀴즈에서 틀린 단어만 단어장에 기록돼요.</p>
-      <button type="button" class="btn diff-btn sage" id="diff-0">🌱 초급 · 1·2학년<br><span id="diff-0-stat">맞힌 단어 0/33</span></button>
-      <button type="button" class="btn diff-btn sky" id="diff-1">🌼 중급 · 3·4학년<br><span id="diff-1-stat">맞힌 단어 0/34</span></button>
-      <button type="button" class="btn diff-btn blush" id="diff-2">🌳 상급 · 5·6학년<br><span id="diff-2-stat">맞힌 단어 0/34</span></button>
+      <button type="button" class="btn diff-btn sage" id="diff-0">🌱 초급(N5)<br><span id="diff-0-stat">맞힌 단어 0/33</span></button>
+      <button type="button" class="btn diff-btn sky" id="diff-1">🌼 중급(N4)<br><span id="diff-1-stat">맞힌 단어 0/34</span></button>
+      <button type="button" class="btn diff-btn blush" id="diff-2">🌳 고급(N3)<br><span id="diff-2-stat">맞힌 단어 0/34</span></button>
     </div>
     <div id="view-practice" class="game-view">
       <p class="help">연습 방식을 골라 주세요.</p>
@@ -498,7 +498,7 @@
     return { k: p[0], mean: p[1], read: p[2], ex: p[3], exKo: p[4], level: level };
   });
 
-  const DIFF_NAMES = ["초급", "중급", "상급"];
+  const DIFF_NAMES = ["초급(N5)", "중급(N4)", "고급(N3)"];
   const GRADE_THRESH = [0, 12, 28, 48, 70, 90, 101];
   const GRADE_LABELS = ["1학년", "2학년", "3학년", "4학년", "5학년", "6학년", "졸업"];
 
