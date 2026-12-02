@@ -1,6 +1,6 @@
 (function (g) {
   "use strict";
-  /** 한자별 훈·음독 (단어장). mean|kun|on — 빈 값은 "—" 로 표시 */
+  /** 한자별 훈·음 (단어장). kun=훈독, on=음독 — 빈 값은 "—" */
   g.KANJI_DETAIL = {
     "一": { mean: "하나", kun: "ひと", on: "いち" },
     "二": { mean: "둘", kun: "ふた", on: "に" },

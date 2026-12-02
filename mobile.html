@@ -354,9 +354,9 @@
       </div>
     </div>
     <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn" data-tab="wordbook" role="tab">단어장</button>
       <button type="button" class="tab-btn active" data-tab="game" role="tab">게임</button>
       <button type="button" class="tab-btn" data-tab="notebook" role="tab">오답노트</button>
-      <button type="button" class="tab-btn" data-tab="wordbook" role="tab">단어장</button>
       <button type="button" class="tab-btn" data-tab="review" role="tab">복습</button>
       <button type="button" class="tab-btn" data-tab="shuffle" role="tab">셔플</button>
     </nav>
@@ -411,7 +411,7 @@
   </main>
 
   <main id="panel-wordbook" class="panel">
-    <p class="help">101개 단어와 한자별 뜻·훈독·음독을 볼 수 있어요. 두 글자 이상 단어는 한자를 나눠서 보여요.</p>
+    <p class="help">101개 단어와 한자별 뜻·훈·음을 볼 수 있어요. 두 글자 이상 단어는 한자를 나눠서 보여요.</p>
     <div class="wordbook-wrap">
       <div class="wb-filter" id="wb-filter">
         <button type="button" class="btn wb-on" data-wb-level="all">전체</button>
@@ -1183,7 +1183,7 @@
         mean.textContent = det.mean;
         const reads = document.createElement("div");
         reads.className = "wb-read-tag";
-        reads.textContent = "訓 " + det.kun + " · 音 " + det.on;
+        reads.textContent = "훈 " + det.kun + " · 음 " + det.on;
         right.appendChild(mean);
         right.appendChild(reads);
         row.appendChild(left);
