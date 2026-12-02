@@ -338,6 +338,7 @@
     .wb-char-row .wb-k { font-size: 1.35rem; text-align: center; }
     .wb-char-row .wb-mean { font-weight: bold; margin-bottom: 2px; }
     .wb-read-tag { font-size: 0.78rem; opacity: 0.9; }
+    .preview-wrap { max-height: min(52vh, 480px); margin-bottom: 10px; }
   </style>
   <script src="kanji-lexicon.js"></script>
 </head>
@@ -373,6 +374,14 @@
       <p class="help">연습 방식을 골라 주세요.</p>
       <button type="button" class="btn" id="mode-mean">💬 한글 뜻으로 연습하기</button>
       <button type="button" class="btn" id="mode-read">🗣️ 읽는 법으로 연습하기</button>
+    </div>
+    <div id="view-round-preview" class="game-view">
+      <div class="pill-row" id="preview-pills"></div>
+      <p class="help">이번 라운드에 나올 단어 8개예요. 한자별로 확인한 뒤 게임을 시작하세요.</p>
+      <div class="wordbook-wrap preview-wrap">
+        <div id="preview-word-body"></div>
+      </div>
+      <button type="button" class="btn" id="start-round-btn">게임 시작</button>
     </div>
     <div id="view-play" class="game-view">
       <div class="pill-row" id="play-pills"></div>
@@ -832,14 +841,20 @@
     session.totalRounds = opts.review ? 1 : 2;
     session.words = pickFrom(opts.pool, pickN);
     session.round = 1;
-    if (session.practice) beginRound();
+    if (session.practice) prepareRoundPreview();
     else showGameView("view-practice");
     switchToGamePanel();
   }
 
-  function beginRound() {
+  function prepareRoundPreview() {
     const start = (session.round - 1) * 8;
     session.roundWords = session.words.slice(start, start + 8);
+    renderPills();
+    renderWordEntries(document.getElementById("preview-word-body"), session.roundWords);
+    showGameView("view-round-preview");
+  }
+
+  function beginRoundPlay() {
     game = { cards: [], flipped: [], lock: false, matched: 0 };
     session.tries = 0;
     session.pairs = 0;
@@ -950,12 +965,20 @@
   function renderPills() {
     const name = session.shuffle ? "셔플" : session.review ? "복습" : DIFF_NAMES[session.diff] || "";
     const mode = session.practice === "read" ? "읽는 법" : "한글 뜻";
-    document.getElementById("play-pills").innerHTML =
+    const pillHtml =
       "<span class='pill'>" + name + "</span>" +
       "<span class='pill'>라운드 " + session.round + "/" + session.totalRounds + "</span>" +
       "<span class='pill'>" + mode + "</span>" +
       "<span class='pill'>시도 " + session.tries + "</span>" +
       "<span class='pill'>맞춘 짝 " + session.pairs + "</span>";
+    document.getElementById("play-pills").innerHTML = pillHtml;
+    const previewPills = document.getElementById("preview-pills");
+    if (previewPills) {
+      previewPills.innerHTML =
+        "<span class='pill'>" + name + "</span>" +
+        "<span class='pill'>라운드 " + session.round + "/" + session.totalRounds + "</span>" +
+        "<span class='pill'>" + mode + "</span>";
+    }
   }
 
   function blankExample(w) {
@@ -1151,14 +1174,9 @@
     return { k: kanji, mean: "—", kun: "—", on: "—" };
   }
 
-  function renderWordbook() {
-    const body = document.getElementById("wordbook-body");
+  function renderWordEntries(body, list) {
+    if (!body) return;
     body.innerHTML = "";
-    let list = WORDS.slice();
-    if (wbLevel !== "all") {
-      const lv = parseInt(wbLevel, 10);
-      list = list.filter(function (w) { return w.level === lv; });
-    }
     list.forEach(function (w, i) {
       const entry = document.createElement("article");
       entry.className = "wb-entry";
@@ -1200,6 +1218,15 @@
       }
       body.appendChild(entry);
     });
+  }
+
+  function renderWordbook() {
+    let list = WORDS.slice();
+    if (wbLevel !== "all") {
+      const lv = parseInt(wbLevel, 10);
+      list = list.filter(function (w) { return w.level === lv; });
+    }
+    renderWordEntries(document.getElementById("wordbook-body"), list);
   }
 
   function renderNotebook() {
@@ -1310,12 +1337,13 @@
   });
   document.getElementById("mode-mean").addEventListener("click", function () {
     session.practice = "mean";
-    beginRound();
+    prepareRoundPreview();
   });
   document.getElementById("mode-read").addEventListener("click", function () {
     session.practice = "read";
-    beginRound();
+    prepareRoundPreview();
   });
+  document.getElementById("start-round-btn").addEventListener("click", beginRoundPlay);
   document.getElementById("start-quiz-btn").addEventListener("click", startQuiz);
   document.getElementById("quiz-next").addEventListener("click", function () {
     session.quizIdx++;
@@ -1328,7 +1356,7 @@
     if (session.shuffle || !session.review) {
       session.practice = null;
       showGameView("view-practice");
-    } else beginRound();
+    } else prepareRoundPreview();
   });
   document.getElementById("session-again").addEventListener("click", function () {
     if (session.shuffle) {
