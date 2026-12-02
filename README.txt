@@ -21,3 +21,9 @@
 ■ 기록
   단어장·학년 진행은 브라우저에 저장됩니다(localStorage).
   mobile.html과 pc.html은 기록이 따로일 수 있으니 한쪽만 쓰는 것을 권장합니다.
+
+■ GitHub 자동 반영
+  start-github-sync.bat — 창을 켜 두면 수정 후 몇 초 뒤 push
+  push-github-now.bat — 지금 즉시 push
+  Cursor에서 AI가 수정한 뒤에도 hooks가 push 시도 (GitHub 로그인 필요)
+  공개 주소: https://lidam5227.github.io/memortcardgame/pc.html
