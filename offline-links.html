@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>오프라인으로 열기 · 일본어 한글 짝맞추기</title>
+  <style>
+    :root {
+      --bg: #f3eee4;
+      --paper: #fffdf8;
+      --text: #3b3833;
+      --border: #4a4640;
+      --sage: #b7cfae;
+      --sky: #a9c5da;
+      --shadow: 3px 3px 0 var(--border);
+      --font: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 8px; }
+    .sub { font-size: 0.9rem; margin-bottom: 20px; opacity: 0.9; }
+    a.card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--paper);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+    a.card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border); }
+    a.card strong { display: block; margin-bottom: 4px; }
+    a.card span { font-size: 0.85rem; opacity: 0.85; }
+    .mobile { border-left: 8px solid var(--sage); }
+    .pc { border-left: 8px solid var(--sky); }
+  .note {
+      font-size: 0.82rem;
+      padding: 12px;
+      border: 2px dashed var(--border);
+      background: var(--paper);
+      margin-top: 16px;
+    }
+    code { font-size: 0.8rem; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>일본어 한글 짝맞추기</h1>
+  <p class="sub">와이파이·인터넷 없이 이 폴더만 있으면 됩니다.</p>
+
+  <a class="card mobile" href="mobile.html">
+    <strong>모바일 버전</strong>
+    <span>휴대폰·작은 화면용 · mobile.html</span>
+  </a>
+  <a class="card pc" href="pc.html">
+    <strong>PC 버전</strong>
+    <span>넓은 화면·카드판 크게 · pc.html</span>
+  </a>
+
+  <div class="note">
+    <p><strong>PC</strong> — <code>offline-links.html</code>, <code>mobile.html</code>, <code>pc.html</code> 더블클릭 또는 아래 bat 실행.</p>
+    <p style="margin-top:8px"><strong>휴대폰</strong> — 이 <code>memory-card-game</code> 폴더 전체를 폰에 복사한 뒤, 파일 앱에서 <code>mobile.html</code>을 브라우저로 열기.</p>
+    <p style="margin-top:8px">기록(단어장)은 같은 기기·같은 파일(mobile/pc 각각)마다 따로 저장될 수 있습니다. 한 버전만 쓰는 것을 권장합니다.</p>
+    <p style="margin-top:8px">모바일 링크<br><code id="url-mobile"></code></p>
+    <p style="margin-top:6px">PC 링크<br><code id="url-pc"></code></p>
+  </div>
+  <script>
+(function () {
+  var base = location.href.replace(/[^/]*$/, "");
+  document.getElementById("url-mobile").textContent = base + "mobile.html";
+  document.getElementById("url-pc").textContent = base + "pc.html";
+})();
+  </script>
+</body>
+</html>
