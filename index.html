@@ -326,6 +326,7 @@
     [aria-live] { min-height: 1em; }
     html[data-layout="pc"] {
       --pc-content: 760px;
+      --pc-inset: 3px;
     }
     html[data-layout="pc"] body {
       max-width: var(--pc-content);
@@ -337,6 +338,20 @@
     html[data-layout="pc"] .grid-4 {
       gap: 10px;
     }
+    html[data-layout="pc"] .card-wrap {
+      overflow: hidden;
+      border-radius: 4px;
+    }
+    html[data-layout="pc"] #view-play > .pill-row,
+    html[data-layout="pc"] #view-play > .example-box,
+    html[data-layout="pc"] #view-play > .grid-4,
+    html[data-layout="pc"] #view-play > .btn {
+      box-sizing: border-box;
+      width: calc(100% - var(--pc-inset) * 2);
+      max-width: calc(100% - var(--pc-inset) * 2);
+      margin-left: var(--pc-inset);
+      margin-right: var(--pc-inset);
+    }
     html[data-layout="pc"] .card-face {
       font-size: clamp(0.72rem, 1.6vw, 1.12rem);
     }
@@ -344,8 +359,7 @@
     html[data-layout="pc"] .tabs {
       width: 100%;
       margin-bottom: 14px;
-      padding-right: 3px;
-      padding-bottom: 3px;
+      padding: 0 var(--pc-inset) var(--pc-inset);
       box-sizing: border-box;
     }
     html[data-layout="pc"] .wordbook-wrap,
