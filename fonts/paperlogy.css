@@ -1,0 +1,8 @@
+/* Paperlogy 6 SemiBold (600) — 눈누 https://noonnu.cc/font_page/1456 (SIL OFL) */
+@font-face {
+  font-family: "Paperlogy";
+  src: url("Paperlogy-6SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
