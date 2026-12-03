@@ -452,6 +452,7 @@
   <script src="flip-audio.js"></script>
   <script src="match-ok-sfx.js"></script>
   <script src="game-mute.js"></script>
+  <script src="round-clap-sfx.js"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -806,9 +807,8 @@
       FlipAudio.play(audioCtx, toFront);
     } catch (e) {}
   }
-  function playClap() {
+  function playClapSynth() {
     try {
-      if (window.GameMute && GameMute.isMuted()) return;
       if (!audioCtx) return;
       const n = 26, dur = 1200;
       for (let i = 0; i < n; i++) {
@@ -817,6 +817,18 @@
           noiseBurst(40, 800 + Math.random() * 1200, 0.25);
         }, t);
       }
+    } catch (e) {}
+  }
+  window.playClapSynth = playClapSynth;
+  function playClap() {
+    try {
+      if (window.GameMute && GameMute.isMuted()) return;
+      ensureAudio();
+      if (window.RoundClapSfx) {
+        RoundClapSfx.play(audioCtx);
+        return;
+      }
+      playClapSynth();
     } catch (e) {}
   }
   function playQuiz(ok) {
