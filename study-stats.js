@@ -131,6 +131,31 @@
     return list.slice(0, n || 5);
   }
 
+  function mergeWordMiss(CNT, CR) {
+    var merged = {};
+    function add(map) {
+      if (!map) return;
+      Object.keys(map).forEach(function (word) {
+        var c = map[word] || 0;
+        if (c > 0) merged[word] = (merged[word] || 0) + c;
+      });
+    }
+    add(CNT);
+    add(CR);
+    return merged;
+  }
+
+  function topWordMiss(CNT, CR, n) {
+    var merged = mergeWordMiss(CNT, CR);
+    var list = Object.keys(merged).map(function (word) {
+      return { k: word, n: merged[word] };
+    });
+    list.sort(function (a, b) {
+      return b.n - a.n;
+    });
+    return list.slice(0, n || 5);
+  }
+
   function getStats(CNT, CR) {
     if (CNT || CR) mergeLegacy(CNT, CR);
     var acc = lsGet(KEY_QUIZ, { mean: { ok: 0, total: 0 }, read: { ok: 0, total: 0 } });
@@ -141,6 +166,7 @@
       meanDetail: acc.mean,
       readDetail: acc.read,
       topKanji: topKanjiMiss(5),
+      topWords: topWordMiss(CNT, CR, 5),
       weekDays: countThisWeek(days),
       totalDays: days.length
     };
@@ -184,6 +210,19 @@
     } else {
       topHtml = "<p class=\"stat-empty\">아직 틀린 한자 기록이 없어요.</p>";
     }
+    var wordHtml = "";
+    if (s.topWords.length) {
+      wordHtml = "<ol class=\"stat-top-list\">";
+      s.topWords.forEach(function (row, i) {
+        wordHtml +=
+          "<li><span class=\"stat-rank\">" + (i + 1) + "</span>" +
+          "<span class=\"stat-kanji stat-word-entry\">" + esc(row.k) + "</span>" +
+          "<span class=\"stat-miss\">" + row.n + "회</span></li>";
+      });
+      wordHtml += "</ol>";
+    } else {
+      wordHtml = "<p class=\"stat-empty\">아직 틀린 단어 기록이 없어요.</p>";
+    }
     el.innerHTML =
       "<section class=\"stat-section\" aria-labelledby=\"stat-acc-title\">" +
       "<h3 id=\"stat-acc-title\">뜻 · 읽는 법 정답률</h3>" +
@@ -193,7 +232,13 @@
       "</section>" +
       "<section class=\"stat-section\" aria-labelledby=\"stat-top-title\">" +
       "<h3 id=\"stat-top-title\">자주 틀리는 한자 TOP5</h3>" +
+      "<p class=\"stat-hint\">한 글자 단위로 모아요.</p>" +
       topHtml +
+      "</section>" +
+      "<section class=\"stat-section\" aria-labelledby=\"stat-word-title\">" +
+      "<h3 id=\"stat-word-title\">자주 틀린 단어 TOP5</h3>" +
+      "<p class=\"stat-hint\">뜻·읽기 퀴즈 오답을 합쳐요.</p>" +
+      wordHtml +
       "</section>" +
       "<section class=\"stat-section stat-days\" aria-labelledby=\"stat-days-title\">" +
       "<h3 id=\"stat-days-title\">학습 일수</h3>" +
