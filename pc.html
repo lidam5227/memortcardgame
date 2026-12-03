@@ -321,31 +321,40 @@
     .chip.read { background: var(--lavender); }
     .chip.mean { background: var(--blush); }
     [aria-live] { min-height: 1em; }
-    html[data-layout="pc"] body {
-      max-width: 920px;
-      padding: 20px 28px calc(24px + var(--safe-b));
+    html[data-layout="pc"] {
+      --pc-content: 760px;
     }
-    html[data-layout="pc"] .grid-4 {
-      max-width: 760px;
+    html[data-layout="pc"] body {
+      max-width: var(--pc-content);
       margin-left: auto;
       margin-right: auto;
+      padding: 20px 14px calc(24px + var(--safe-b));
+      overflow-x: clip;
+    }
+    html[data-layout="pc"] .grid-4 {
       gap: 10px;
     }
     html[data-layout="pc"] .card-face {
       font-size: clamp(0.72rem, 1.6vw, 1.12rem);
     }
     html[data-layout="pc"] .title-sticker { font-size: 1.55rem; }
-    html[data-layout="pc"] .tabs,
-    html[data-layout="pc"] .help,
-    html[data-layout="pc"] .btn,
-    html[data-layout="pc"] .example-box,
-    html[data-layout="pc"] .quiz-exercise {
-      max-width: 760px;
-      margin-left: auto;
-      margin-right: auto;
+    html[data-layout="pc"] .tabs {
+      width: 100%;
+      margin-bottom: 14px;
+      padding-right: 3px;
+      padding-bottom: 3px;
+      box-sizing: border-box;
     }
-    html[data-layout="pc"] .tabs { margin-bottom: 14px; }
-    html[data-layout="pc"] .grade-row { max-width: 760px; margin-left: auto; margin-right: auto; }
+    html[data-layout="pc"] .wordbook-wrap,
+    html[data-layout="pc"] .notebook-wrap,
+    html[data-layout="pc"] .pill-row,
+    html[data-layout="pc"] .quiz-choices,
+    html[data-layout="pc"] .wb-filter,
+    html[data-layout="pc"] .nb-toggle {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
     .wordbook-wrap {
       background: var(--paper);
       border: 3px solid var(--border);
