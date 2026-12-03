@@ -2,6 +2,7 @@
   "use strict";
 
   var STORAGE_KEY = "roundClapSfxPreset";
+  var MIGRATION_KEY = "roundClapCheerConfirm004";
   var DEFAULT_ID = "clap-cheer";
   var SYNTH_ID = "clap-synth";
   var NONE_ID = "clap-none";
@@ -24,7 +25,7 @@
       id: "clap-cheer",
       name: "짧은 환호",
       desc: "Kenney Interface CC0 · confirmation_004",
-      src: "sounds/clap/cheer-short.wav"
+      src: "sounds/match-ok/confirmation_004.wav"
     },
     {
       id: "clap-fanfare",
@@ -60,6 +61,11 @@
 
   function getPreset() {
     try {
+      if (localStorage.getItem(MIGRATION_KEY) !== "1") {
+        localStorage.setItem(STORAGE_KEY, DEFAULT_ID);
+        localStorage.setItem(MIGRATION_KEY, "1");
+        return DEFAULT_ID;
+      }
       var v = localStorage.getItem(STORAGE_KEY);
       if (v && FILE_IDS.indexOf(v) !== -1) return v;
     } catch (e) {}
