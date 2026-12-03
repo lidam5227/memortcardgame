@@ -413,6 +413,7 @@
   <script src="flip-sfx.js"></script>
   <script src="flip-sfx-files.js"></script>
   <script src="flip-audio.js"></script>
+  <script src="match-ok-sfx.js"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -992,6 +993,9 @@
       el.classList.remove("on");
       el.setAttribute("aria-hidden", "true");
     }, 1000);
+    try {
+      if (window.MatchOkSfx) MatchOkSfx.play();
+    } catch (e) {}
   }
 
   function cardsMatch(a, b) {

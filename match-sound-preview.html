@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>정답 띵동 소리 미리듣기</title>
+  <link rel="stylesheet" href="fonts/paperlogy.css" />
+  <script src="match-ok-sfx.js"></script>
+  <style>
+    :root {
+      --bg: #f3eee4;
+      --paper: #fffdf8;
+      --text: #3b3833;
+      --border: #4a4640;
+      --sage: #b7cfae;
+      --shadow: 3px 3px 0 var(--border);
+      --font: "Paperlogy", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      font-weight: 600;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.2rem; margin-bottom: 6px; }
+    .sub { font-size: 0.88rem; margin-bottom: 16px; opacity: 0.92; }
+    .hint {
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      border: 2px dashed var(--border);
+      background: var(--paper);
+      margin-bottom: 18px;
+    }
+    .preset {
+      background: var(--paper);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .preset h2 { font-size: 1rem; margin-bottom: 4px; }
+    .preset p { font-size: 0.82rem; opacity: 0.88; margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      background: var(--sage);
+      box-shadow: 2px 2px 0 var(--border);
+      cursor: pointer;
+      flex: 1;
+      min-width: 120px;
+    }
+    button.pick { background: #f5e6b8; flex: 1 1 100%; margin-top: 8px; }
+    button.demo { background: #a9c5da; flex: 1 1 100%; }
+    button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--border); }
+    button.selected { outline: 3px solid var(--border); }
+    .status {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      padding: 12px;
+      border: 2px solid var(--border);
+      background: var(--paper);
+    }
+    #match-ok-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.18s ease-out;
+    }
+    #match-ok-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(59, 56, 51, 0.14);
+    }
+    #match-ok-screen.on { opacity: 1; visibility: visible; }
+    #match-ok-screen .match-ok-annulus {
+      position: relative;
+      z-index: 1;
+      width: min(80vmin, 360px);
+      height: min(80vmin, 360px);
+      border-radius: 50%;
+      border: clamp(12px, 3.2vmin, 20px) solid #b7cfae;
+      background: transparent;
+    }
+    a.back { display: inline-block; margin-top: 20px; color: inherit; font-size: 0.88rem; }
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--paper);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="match-ok-screen" aria-hidden="true">
+    <div class="match-ok-annulus" aria-hidden="true"></div>
+  </div>
+
+  <h1>정답 띵동 소리 미리듣기</h1>
+  <p class="sub">짝을 맞혔을 때 도넛 링과 함께 약 1초 동안 재생됩니다. CC0 효과음입니다.</p>
+  <p class="hint" id="unlock-hint">소리·도넛 미리보기는 버튼을 눌러 주세요.</p>
+
+  <div id="preset-list"></div>
+
+  <div class="status" id="status"></div>
+  <a class="back" href="offline-links.html">← 오프라인 링크로</a>
+  <a class="back" href="flip-sound-preview.html" style="margin-left:12px">뒤집기 소리로</a>
+  <div id="toast" role="status"></div>
+
+  <script>
+(function () {
+  var selectedId = MatchOkSfx.getPreset();
+  var flashT = null;
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function flashRing() {
+    var el = document.getElementById("match-ok-screen");
+    el.classList.add("on");
+    el.setAttribute("aria-hidden", "false");
+    if (flashT) clearTimeout(flashT);
+    flashT = setTimeout(function () {
+      el.classList.remove("on");
+      el.setAttribute("aria-hidden", "true");
+    }, 1000);
+  }
+
+  function refreshStatus() {
+    document.getElementById("status").innerHTML =
+      "게임 정답 소리: <strong>" + MatchOkSfx.labelForPreset(MatchOkSfx.getPreset()) + "</strong>";
+  }
+
+  function preview(id) {
+    document.getElementById("unlock-hint").style.display = "none";
+    flashRing();
+    MatchOkSfx.play(id);
+  }
+
+  function applyPreset(id) {
+    selectedId = id;
+    MatchOkSfx.setPreset(id);
+    document.querySelectorAll("button.pick").forEach(function (btn) {
+      btn.classList.toggle("selected", btn.getAttribute("data-id") === id);
+    });
+    refreshStatus();
+    showToast("게임에 적용됐습니다. 새로고침하세요.");
+  }
+
+  var list = document.getElementById("preset-list");
+  MatchOkSfx.FILES.forEach(function (p) {
+    var block = document.createElement("div");
+    block.className = "preset";
+    block.innerHTML =
+      "<h2>" + p.name + "</h2><p>" + p.desc + " <code>" + p.id + "</code></p>" +
+      '<div class="row">' +
+      '<button type="button" class="demo" data-id="' + p.id + '" data-demo="1">도넛 + 소리 미리듣기</button>' +
+      '<button type="button" class="pick" data-id="' + p.id + '">이 소리로 게임에 적용</button>' +
+      "</div>";
+    list.appendChild(block);
+  });
+
+  document.body.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn || !btn.getAttribute("data-id")) return;
+    var id = btn.getAttribute("data-id");
+    if (btn.classList.contains("pick")) {
+      applyPreset(id);
+      return;
+    }
+    if (btn.getAttribute("data-demo") === "1") {
+      preview(id);
+    }
+  });
+
+  document.querySelectorAll("button.pick").forEach(function (btn) {
+    if (btn.getAttribute("data-id") === selectedId) btn.classList.add("selected");
+  });
+  refreshStatus();
+})();
+  </script>
+</body>
+</html>
