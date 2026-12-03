@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>카드 뒤집기 소리 미리듣기</title>
+  <link rel="stylesheet" href="fonts/paperlogy.css" />
   <script src="flip-sfx.js"></script>
+  <script src="flip-sfx-files.js"></script>
+  <script src="flip-audio.js"></script>
   <style>
     :root {
       --bg: #f3eee4;
@@ -14,11 +17,12 @@
       --sage: #b7cfae;
       --sky: #a9c5da;
       --shadow: 3px 3px 0 var(--border);
-      --font: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      --font: "Paperlogy", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--font);
+      font-weight: 600;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -36,6 +40,13 @@
       background: var(--paper);
       margin-bottom: 18px;
     }
+    .section-title {
+      font-size: 0.95rem;
+      margin: 20px 0 10px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-title:first-of-type { margin-top: 0; }
     .preset {
       background: var(--paper);
       border: 3px solid var(--border);
@@ -68,6 +79,7 @@
       border: 2px solid var(--border);
       background: var(--paper);
     }
+    .license-note { font-size: 0.78rem; opacity: 0.85; margin-top: 12px; }
     a.back {
       display: inline-block;
       margin-top: 20px;
@@ -93,10 +105,16 @@
 </head>
 <body>
   <h1>카드 뒤집기 소리 미리듣기</h1>
-  <p class="sub">Web Audio 합성만 사용합니다. 아래에서 앞면·뒷면을 눌러 비교한 뒤 게임에 적용하세요.</p>
+  <p class="sub">오픈소스 효과음 파일(CC0)과 Web Audio 합성을 비교한 뒤 게임에 적용하세요.</p>
   <p class="hint" id="unlock-hint">소리를 들으려면 아무 버튼이나 한 번 눌러 주세요. (브라우저 오디오 허용)</p>
 
-  <div id="preset-list"></div>
+  <h2 class="section-title">오픈소스 파일 (CC0)</h2>
+  <div id="file-preset-list"></div>
+
+  <h2 class="section-title">Web Audio 합성</h2>
+  <div id="synth-preset-list"></div>
+
+  <p class="license-note">출처: <a href="https://opengameart.org/content/playing-card-sounds" target="_blank" rel="noopener">OpenGameArt Playing Card Sounds</a>, <a href="https://kenney.nl/assets/ui-audio" target="_blank" rel="noopener">Kenney UI Audio</a>. 자세한 내용은 <code>sounds/flip/LICENSES.md</code></p>
 
   <div class="status" id="status"></div>
   <a class="back" href="offline-links.html">← 오프라인 링크로</a>
@@ -106,7 +124,7 @@
   <script>
 (function () {
   var audioCtx = null;
-  var selectedId = FlipSfx.getPreset();
+  var selectedId = FlipAudio.getPreset();
 
   function ensureAudio() {
     try {
@@ -124,21 +142,20 @@
   }
 
   function refreshStatus() {
-    var name = FlipSfx.PRESETS.filter(function (p) { return p.id === FlipSfx.getPreset(); })[0];
     document.getElementById("status").innerHTML =
-      "게임에 적용된 소리: <strong>" + (name ? name.name : FlipSfx.getPreset()) + "</strong> (" + FlipSfx.getPreset() + ")";
+      "게임에 적용된 소리: <strong>" + FlipAudio.labelForPreset(FlipAudio.getPreset()) + "</strong>";
   }
 
   function playPreset(id, toFront) {
     ensureAudio().then(function () {
       document.getElementById("unlock-hint").style.display = "none";
-      if (audioCtx) FlipSfx.play(audioCtx, toFront, id);
+      FlipAudio.play(audioCtx, toFront, id);
     });
   }
 
   function applyPreset(id) {
     selectedId = id;
-    FlipSfx.setPreset(id);
+    FlipAudio.setPreset(id);
     document.querySelectorAll("button.pick").forEach(function (btn) {
       btn.classList.toggle("selected", btn.getAttribute("data-id") === id);
     });
@@ -146,8 +163,7 @@
     showToast("게임에 적용됐습니다. 게임을 새로고침하세요.");
   }
 
-  var list = document.getElementById("preset-list");
-  FlipSfx.PRESETS.forEach(function (p) {
+  function addPresetBlock(container, p) {
     var block = document.createElement("div");
     block.className = "preset";
     block.innerHTML =
@@ -157,12 +173,22 @@
       '<button type="button" class="secondary" data-id="' + p.id + '" data-front="0">뒷면 닫기</button>' +
       '<button type="button" class="pick" data-id="' + p.id + '">이 소리로 게임에 적용</button>' +
       "</div>";
-    list.appendChild(block);
+    container.appendChild(block);
+  }
+
+  var fileList = document.getElementById("file-preset-list");
+  FlipSfxFiles.FILES.forEach(function (p) {
+    addPresetBlock(fileList, p);
   });
 
-  list.addEventListener("click", function (e) {
+  var synthList = document.getElementById("synth-preset-list");
+  FlipSfx.PRESETS.forEach(function (p) {
+    addPresetBlock(synthList, p);
+  });
+
+  document.body.addEventListener("click", function (e) {
     var btn = e.target.closest("button");
-    if (!btn) return;
+    if (!btn || !btn.getAttribute("data-id")) return;
     var id = btn.getAttribute("data-id");
     if (btn.classList.contains("pick")) {
       applyPreset(id);

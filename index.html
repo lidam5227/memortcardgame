@@ -411,6 +411,8 @@
   </style>
   <script src="kanji-lexicon.js"></script>
   <script src="flip-sfx.js"></script>
+  <script src="flip-sfx-files.js"></script>
+  <script src="flip-audio.js"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -755,8 +757,9 @@
 
   function playFlip(toFront) {
     try {
-      if (!audioCtx || !window.FlipSfx) return;
-      FlipSfx.play(audioCtx, toFront);
+      ensureAudio();
+      if (!window.FlipAudio) return;
+      FlipAudio.play(audioCtx, toFront);
     } catch (e) {}
   }
   function playClap() {
