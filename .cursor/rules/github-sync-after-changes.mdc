@@ -1,0 +1,27 @@
+---
+description: After code changes in this repo, sync to GitHub unless user opts out
+alwaysApply: true
+---
+
+# GitHub sync (memory-card-game)
+
+When you finish meaningful edits to this project (features, fixes, content in HTML/JS/assets):
+
+1. Do **not** push unrelated or secret files (`.env`, credentials).
+2. Do **not** commit unless there are actual file changes.
+3. After completing the user's task, run from repo root:
+
+```powershell
+powershell -NoProfile -File ".\scripts\sync-github.ps1" -Message "<short summary of what changed>"
+```
+
+Use a clear English or Korean commit message that states the **why**, not just file names.
+
+4. If sync reports failure, read the error, fix (auth, conflicts), and retry once when safe.
+5. Tell the user the push succeeded or what blocked it.
+
+Skip sync only when the user explicitly says not to push, or the work was questions/review with zero file edits.
+
+Existing hook (`.cursor/hooks`) may also sync on agent stop; still run `sync-github.ps1` at end of agent turns that changed files so the remote is up to date before the user tests on GitHub Pages.
+
+Remote: `origin` → `lidam5227/memortcardgame`, branch `main`.
