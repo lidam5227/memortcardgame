@@ -37,6 +37,7 @@
   }
 
   function play(audioCtx, toFront, presetId) {
+    if (global.GameMute && global.GameMute.isMuted()) return;
     var id = presetId || getPreset();
     if (isFilePreset(id)) {
       if (global.FlipSfxFiles) FlipSfxFiles.play(id, toFront);

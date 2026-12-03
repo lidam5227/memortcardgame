@@ -127,6 +127,7 @@
   }
 
   function play(presetId) {
+    if (global.GameMute && global.GameMute.isMuted()) return;
     var id = presetId || getPreset();
     if (id === NONE_ID) return;
     var meta = getMeta(id);

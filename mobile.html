@@ -57,6 +57,14 @@
       max-width: 520px;
       margin: 0 auto;
     }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      margin: 8px 0 12px;
+    }
     .title-sticker {
       display: inline-block;
       background: var(--butter);
@@ -65,7 +73,34 @@
       padding: 8px 16px;
       font-size: 1.35rem;
       transform: rotate(-2deg);
-      margin: 8px 0 12px;
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .mute-tab {
+      flex: 0 0 auto;
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 1.1rem;
+      line-height: 1;
+      border: 3px solid var(--border);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      color: var(--text);
+    }
+    .mute-tab:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border); }
+    .mute-tab.active, .mute-tab[aria-pressed="true"] {
+      background: var(--blush);
+      transform: translate(3px, 3px);
+      box-shadow: none;
     }
     .grade-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 0.95rem; }
     .grade-badge {
@@ -358,6 +393,8 @@
       font-size: clamp(0.72rem, 1.6vw, 1.12rem);
     }
     html[data-layout="pc"] .title-sticker { font-size: 1.55rem; }
+    html[data-layout="pc"] .title-row { width: 100%; }
+    html[data-layout="pc"] .mute-tab { width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
     html[data-layout="pc"] .tabs {
       width: 100%;
       margin-bottom: 14px;
@@ -414,6 +451,7 @@
   <script src="flip-sfx-files.js"></script>
   <script src="flip-audio.js"></script>
   <script src="match-ok-sfx.js"></script>
+  <script src="game-mute.js"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -422,7 +460,10 @@
   </div>
   <div id="toast" class="toast" role="status"></div>
   <header>
-    <h1 class="title-sticker">✏️ 일본어 한글 짝맞추기</h1>
+    <div class="title-row">
+      <h1 class="title-sticker">✏️ 일본어 한글 짝맞추기</h1>
+      <button type="button" id="mute-btn" class="mute-tab" aria-pressed="false" aria-label="음소거" title="음소거">🔊</button>
+    </div>
     <div class="grade-row">
       <span class="grade-badge" id="grade-badge">🎒 1학년</span>
       <div class="progress-wrap">
@@ -738,6 +779,7 @@
 
   function noiseBurst(ms, freq, gain) {
     try {
+      if (window.GameMute && GameMute.isMuted()) return;
       if (!audioCtx) return;
       const len = Math.floor(audioCtx.sampleRate * ms / 1000);
       const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
@@ -758,6 +800,7 @@
 
   function playFlip(toFront) {
     try {
+      if (window.GameMute && GameMute.isMuted()) return;
       ensureAudio();
       if (!window.FlipAudio) return;
       FlipAudio.play(audioCtx, toFront);
@@ -765,6 +808,7 @@
   }
   function playClap() {
     try {
+      if (window.GameMute && GameMute.isMuted()) return;
       if (!audioCtx) return;
       const n = 26, dur = 1200;
       for (let i = 0; i < n; i++) {
@@ -776,10 +820,12 @@
     } catch (e) {}
   }
   function playQuiz(ok) {
+    if (window.GameMute && GameMute.isMuted()) return;
     noiseBurst(90, ok ? 2400 : 900, 0.45);
   }
   function playChime() {
     try {
+      if (window.GameMute && GameMute.isMuted()) return;
       if (!audioCtx) return;
       const freqs = [523, 659, 784, 1047];
       freqs.forEach(function (f, i) {
