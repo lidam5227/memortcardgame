@@ -1,7 +1,7 @@
 (function (global) {
   "use strict";
 
-  var DEFAULT_ID = "file-book-page-turn";
+  var DEFAULT_ID = "file-book-flip-1";
   var FILE_GAIN = 1.48;
 
   var FILES = [
