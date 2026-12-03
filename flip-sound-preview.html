@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>카드 뒤집기 소리 미리듣기</title>
+  <script src="flip-sfx.js"></script>
+  <style>
+    :root {
+      --bg: #f3eee4;
+      --paper: #fffdf8;
+      --text: #3b3833;
+      --border: #4a4640;
+      --sage: #b7cfae;
+      --sky: #a9c5da;
+      --shadow: 3px 3px 0 var(--border);
+      --font: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.2rem; margin-bottom: 6px; }
+    .sub { font-size: 0.88rem; margin-bottom: 16px; opacity: 0.92; }
+    .hint {
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      border: 2px dashed var(--border);
+      background: var(--paper);
+      margin-bottom: 18px;
+    }
+    .preset {
+      background: var(--paper);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .preset h2 { font-size: 1rem; margin-bottom: 4px; }
+    .preset p { font-size: 0.82rem; opacity: 0.88; margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      background: var(--sage);
+      box-shadow: 2px 2px 0 var(--border);
+      cursor: pointer;
+      flex: 1;
+      min-width: 120px;
+    }
+    button.secondary { background: var(--sky); }
+    button.pick { background: #f5e6b8; flex: 1 1 100%; margin-top: 8px; }
+    button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--border); }
+    button.selected { outline: 3px solid var(--border); }
+    .status {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      padding: 12px;
+      border: 2px solid var(--border);
+      background: var(--paper);
+    }
+    a.back {
+      display: inline-block;
+      margin-top: 20px;
+      color: inherit;
+      font-size: 0.88rem;
+    }
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--paper);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <h1>카드 뒤집기 소리 미리듣기</h1>
+  <p class="sub">Web Audio 합성만 사용합니다. 아래에서 앞면·뒷면을 눌러 비교한 뒤 게임에 적용하세요.</p>
+  <p class="hint" id="unlock-hint">소리를 들으려면 아무 버튼이나 한 번 눌러 주세요. (브라우저 오디오 허용)</p>
+
+  <div id="preset-list"></div>
+
+  <div class="status" id="status"></div>
+  <a class="back" href="offline-links.html">← 오프라인 링크로</a>
+  <a class="back" href="index.html" style="margin-left:12px">게임(index)으로</a>
+  <div id="toast" role="status"></div>
+
+  <script>
+(function () {
+  var audioCtx = null;
+  var selectedId = FlipSfx.getPreset();
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") return audioCtx.resume();
+    } catch (e) {}
+    return Promise.resolve();
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function refreshStatus() {
+    var name = FlipSfx.PRESETS.filter(function (p) { return p.id === FlipSfx.getPreset(); })[0];
+    document.getElementById("status").innerHTML =
+      "게임에 적용된 소리: <strong>" + (name ? name.name : FlipSfx.getPreset()) + "</strong> (" + FlipSfx.getPreset() + ")";
+  }
+
+  function playPreset(id, toFront) {
+    ensureAudio().then(function () {
+      document.getElementById("unlock-hint").style.display = "none";
+      if (audioCtx) FlipSfx.play(audioCtx, toFront, id);
+    });
+  }
+
+  function applyPreset(id) {
+    selectedId = id;
+    FlipSfx.setPreset(id);
+    document.querySelectorAll("button.pick").forEach(function (btn) {
+      btn.classList.toggle("selected", btn.getAttribute("data-id") === id);
+    });
+    refreshStatus();
+    showToast("게임에 적용됐습니다. 게임을 새로고침하세요.");
+  }
+
+  var list = document.getElementById("preset-list");
+  FlipSfx.PRESETS.forEach(function (p) {
+    var block = document.createElement("div");
+    block.className = "preset";
+    block.innerHTML =
+      "<h2>" + p.name + "</h2><p>" + p.desc + " <code>" + p.id + "</code></p>" +
+      '<div class="row">' +
+      '<button type="button" data-id="' + p.id + '" data-front="1">앞면 뒤집기</button>' +
+      '<button type="button" class="secondary" data-id="' + p.id + '" data-front="0">뒷면 닫기</button>' +
+      '<button type="button" class="pick" data-id="' + p.id + '">이 소리로 게임에 적용</button>' +
+      "</div>";
+    list.appendChild(block);
+  });
+
+  list.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    var id = btn.getAttribute("data-id");
+    if (btn.classList.contains("pick")) {
+      applyPreset(id);
+      return;
+    }
+    if (btn.hasAttribute("data-front")) {
+      playPreset(id, btn.getAttribute("data-front") === "1");
+    }
+  });
+
+  document.querySelectorAll("button.pick").forEach(function (btn) {
+    if (btn.getAttribute("data-id") === selectedId) btn.classList.add("selected");
+  });
+  refreshStatus();
+})();
+  </script>
+</body>
+</html>

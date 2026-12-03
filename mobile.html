@@ -341,6 +341,7 @@
     .preview-wrap { max-height: min(52vh, 480px); margin-bottom: 10px; }
   </style>
   <script src="kanji-lexicon.js"></script>
+  <script src="flip-sfx.js"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -681,7 +682,10 @@
   }
 
   function playFlip(toFront) {
-    noiseBurst(70, toFront ? 2600 : 1900, 0.5);
+    try {
+      if (!audioCtx || !window.FlipSfx) return;
+      FlipSfx.play(audioCtx, toFront);
+    } catch (e) {}
   }
   function playClap() {
     try {
