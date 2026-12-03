@@ -2,7 +2,7 @@
   "use strict";
 
   var STORAGE_KEY = "roundClapSfxPreset";
-  var DEFAULT_ID = "clap-well-done";
+  var DEFAULT_ID = "clap-cheer";
   var SYNTH_ID = "clap-synth";
   var NONE_ID = "clap-none";
   var GAIN = 1.35;

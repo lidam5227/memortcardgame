@@ -8,4 +8,4 @@ Played with fireworks when all pairs in a round are matched.
 | `applause-crowd.wav` | CC0 (pack) | [jinglescript](https://github.com/receptron/jinglescript) `applause.wav` (see SOURCES.md there) |
 | `cheer-short.wav`, `fanfare-maximize.wav` | CC0 1.0 | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) |
 
-Default preset: `clap-well-done`.
+Default preset: `clap-cheer`.
