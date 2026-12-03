@@ -15,6 +15,9 @@
       --butter: #f2dc9b;
       --blush: #efbfb2;
       --lavender: #cbbfe0;
+      --mint: #a8d5c4;
+      --peach: #f5cfa8;
+      --mauve: #d4b8c9;
       --pastels: var(--sage), var(--sky), var(--butter), var(--blush), var(--lavender);
       --shadow: 3px 3px 0 var(--border);
       --font: "Jua", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
@@ -185,6 +188,9 @@
     .card-face.back.p2 { background: var(--butter) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='5' cy='5' r='3' fill='rgba(255,255,255,.35)'/%3E%3C/svg%3E"); }
     .card-face.back.p3 { background: var(--blush) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='5' cy='5' r='3' fill='rgba(255,255,255,.35)'/%3E%3C/svg%3E"); }
     .card-face.back.p4 { background: var(--lavender) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='5' cy='5' r='3' fill='rgba(255,255,255,.35)'/%3E%3C/svg%3E"); }
+    .card-face.back.p5 { background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='5' cy='5' r='3' fill='rgba(255,255,255,.35)'/%3E%3C/svg%3E"); }
+    .card-face.back.p6 { background: var(--peach) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='5' cy='5' r='3' fill='rgba(255,255,255,.35)'/%3E%3C/svg%3E"); }
+    .card-face.back.p7 { background: var(--mauve) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='5' cy='5' r='3' fill='rgba(255,255,255,.35)'/%3E%3C/svg%3E"); }
     .kanji-big { font-size: 2.5rem; }
     .quiz-choices { display: grid; gap: 8px; margin: 12px 0; }
     .choice-btn { font-family: inherit; font-size: 1rem; padding: 12px; border: 3px solid var(--border); background: var(--paper); box-shadow: var(--shadow); cursor: pointer; }
@@ -894,7 +900,7 @@
       btn.className = "card-btn";
       btn.dataset.idx = idx;
       const back = document.createElement("div");
-      back.className = "card-face back p" + (idx % 5);
+      back.className = "card-face back p" + (c.wi % 8);
       const front = document.createElement("div");
       front.className = "card-face front";
       front.textContent = c.text;
