@@ -2,7 +2,7 @@
   "use strict";
 
   var STORAGE_KEY = "flipSfxPreset";
-  var DEFAULT_PRESET = "paper";
+  var DEFAULT_PRESET = "snap";
   var PRESET_IDS = ["current", "paper", "thick", "snap", "soft"];
 
   var PRESETS = [
