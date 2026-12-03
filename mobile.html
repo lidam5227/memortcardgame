@@ -25,6 +25,8 @@
       --card-text: #000;
       --safe-t: env(safe-area-inset-top, 0);
       --safe-b: env(safe-area-inset-bottom, 0);
+      --grid-line: #bfbbb4;
+      --grid-size: 18px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -34,6 +36,7 @@
         --border: #15130f;
         --card-front: #fffdf8;
         --card-text: #000;
+        --grid-line: #5c5954;
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -43,9 +46,9 @@
       color: var(--text);
       min-height: 100vh;
       background-image:
-        linear-gradient(var(--border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--border) 1px, transparent 1px);
-      background-size: 24px 24px;
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: var(--grid-size) var(--grid-size);
       background-position: 0 0;
       opacity: 1;
       padding: calc(12px + var(--safe-t)) 12px calc(16px + var(--safe-b));
