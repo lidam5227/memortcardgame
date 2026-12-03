@@ -47,7 +47,9 @@
         color: #000;
       }
       .stats-tab.open,
-      .stat-day-card {
+      .stat-day-card,
+      .stats-reset-btn,
+      .stats-confirm-yes {
         color: #000;
       }
     }
@@ -499,6 +501,12 @@
     }
     .stat-day-num { display: block; font-size: 1.75rem; line-height: 1.1; }
     .stat-day-label { font-size: 0.88rem; }
+    .stats-footer { margin-top: 8px; }
+    .stats-reset-btn { background: #f4c1c9; margin-bottom: 8px; }
+    .stats-confirm { margin-top: 4px; padding-top: 12px; border-top: 2px dashed var(--border); }
+    .stats-confirm-msg { font-size: 1rem; margin-bottom: 8px; text-align: center; line-height: 1.4; }
+    .stats-confirm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .stats-confirm-yes { background: #f4c1c9; }
     html[data-layout="pc"] .stats-overlay { align-items: center; }
     html[data-layout="pc"] .stats-sheet { max-width: 420px; }
     html[data-layout="pc"] .tabs {
@@ -571,7 +579,18 @@
     <div class="stats-sheet">
       <h2 id="stats-title">학습 통계</h2>
       <div id="stats-body"></div>
-      <button type="button" class="btn" id="stats-close">닫기</button>
+      <div id="stats-confirm" class="stats-confirm" hidden>
+        <p class="stats-confirm-msg">정말 초기화 하시겠습니까?</p>
+        <p class="stat-hint">틀린 단어·오답노트 기록만 지워요. 학습 일수는 그대로예요.</p>
+        <div class="stats-confirm-row">
+          <button type="button" class="btn stats-confirm-yes" id="stats-confirm-yes">예</button>
+          <button type="button" class="btn" id="stats-confirm-no">아니오</button>
+        </div>
+      </div>
+      <div id="stats-footer" class="stats-footer">
+        <button type="button" class="btn stats-reset-btn" id="stats-reset">학습 기록 초기화</button>
+        <button type="button" class="btn" id="stats-close">닫기</button>
+      </div>
     </div>
   </div>
   <header>
@@ -1674,9 +1693,37 @@
     });
   });
 
+  function hideStatsConfirm() {
+    document.getElementById("stats-body").hidden = false;
+    document.getElementById("stats-footer").hidden = false;
+    document.getElementById("stats-confirm").hidden = true;
+  }
+  function showStatsConfirm() {
+    document.getElementById("stats-body").hidden = true;
+    document.getElementById("stats-footer").hidden = true;
+    document.getElementById("stats-confirm").hidden = false;
+  }
+  function resetWrongWordRecords() {
+    Object.keys(ST).forEach(function (k) {
+      if (ST[k] === "ng") delete ST[k];
+    });
+    Object.keys(SR).forEach(function (k) {
+      if (SR[k] === "ng") delete SR[k];
+    });
+    CNT = {};
+    CR = {};
+    if (window.StudyStats) StudyStats.resetWrongRecords();
+    saveAll();
+    updateHeader(true);
+    renderNotebook();
+    renderReview();
+    if (window.StudyStats) StudyStats.render(document.getElementById("stats-body"), CNT, CR);
+    showToast("틀린 단어 기록을 초기화했어요");
+  }
   function openStatsPanel() {
     var ov = document.getElementById("stats-overlay");
     var btn = document.getElementById("stats-btn");
+    hideStatsConfirm();
     if (window.StudyStats) StudyStats.render(document.getElementById("stats-body"), CNT, CR);
     ov.hidden = false;
     ov.classList.add("open");
@@ -1686,6 +1733,7 @@
   function closeStatsPanel() {
     var ov = document.getElementById("stats-overlay");
     var btn = document.getElementById("stats-btn");
+    hideStatsConfirm();
     ov.classList.remove("open");
     ov.hidden = true;
     btn.classList.remove("open");
@@ -1697,6 +1745,12 @@
     else openStatsPanel();
   });
   document.getElementById("stats-close").addEventListener("click", closeStatsPanel);
+  document.getElementById("stats-reset").addEventListener("click", showStatsConfirm);
+  document.getElementById("stats-confirm-no").addEventListener("click", hideStatsConfirm);
+  document.getElementById("stats-confirm-yes").addEventListener("click", function () {
+    resetWrongWordRecords();
+    hideStatsConfirm();
+  });
   document.getElementById("stats-overlay").addEventListener("click", function (e) {
     if (e.target.id === "stats-overlay") closeStatsPanel();
   });

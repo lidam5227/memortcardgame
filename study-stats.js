@@ -249,10 +249,16 @@
       "</section>";
   }
 
+  function resetWrongRecords() {
+    lsSet(KEY_KANJI, {});
+    legacyMerged = false;
+  }
+
   global.StudyStats = {
     touchStudyDay: touchStudyDay,
     recordQuiz: recordQuiz,
     recordKanjiMiss: recordKanjiMiss,
+    resetWrongRecords: resetWrongRecords,
     getStats: getStats,
     render: render
   };
