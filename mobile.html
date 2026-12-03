@@ -67,15 +67,20 @@
     }
     .title-sticker {
       display: inline-block;
-      background: var(--butter);
-      border: 3px solid var(--border);
-      box-shadow: 4px 4px 0 var(--border);
-      padding: 8px 16px;
-      font-size: 1.35rem;
-      transform: rotate(-2deg);
+      flex: 0 0 auto;
+      width: auto;
+      max-width: calc(100% - 58px);
       margin: 0;
-      flex: 1;
-      min-width: 0;
+      padding: 8px 20px 8px 12px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+      color: var(--text);
+      background: rgba(186, 198, 188, 0.9);
+      border: none;
+      border-radius: 3px 0 0 3px;
+      transform: none;
+      box-shadow: 2px 4px 8px rgba(59, 56, 51, 0.22);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
     }
     .mute-tab {
       flex: 0 0 auto;
