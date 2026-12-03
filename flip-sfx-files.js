@@ -1,47 +1,34 @@
 (function (global) {
   "use strict";
 
+  var DEFAULT_ID = "file-book-page-turn";
+  var FILE_GAIN = 1.48;
+
   var FILES = [
     {
-      id: "file-oga-contact1",
-      name: "카드 스침 (짧음)",
-      desc: "OpenGameArt CC0 · BMacZero — contact1",
-      src: "sounds/flip/oga-contact1.wav"
+      id: "file-book-page-turn",
+      name: "책 페이지 넘김",
+      desc: "Kenney RPG Audio CC0 · page-turn (jinglescript mirror)",
+      src: "sounds/flip/book-page-turn.wav"
     },
     {
-      id: "file-oga-contact2",
-      name: "카드 스침 (중간)",
-      desc: "OpenGameArt CC0 · BMacZero — contact2",
-      src: "sounds/flip/oga-contact2.wav"
+      id: "file-book-flip-1",
+      name: "책 장 넘김 (짧음)",
+      desc: "Kenney RPG Audio CC0 · bookFlip2",
+      src: "sounds/flip/book-flip-1.wav"
     },
     {
-      id: "file-oga-cut",
-      name: "카드 컷",
-      desc: "OpenGameArt CC0 · BMacZero — cut",
-      src: "sounds/flip/oga-cut.wav"
-    },
-    {
-      id: "file-kenney-switch1",
-      name: "스위치 1",
-      desc: "Kenney UI Audio CC0 — switch1",
-      src: "sounds/flip/kenney-switch1.wav"
-    },
-    {
-      id: "file-kenney-switch2",
-      name: "스위치 2",
-      desc: "Kenney UI Audio CC0 — switch2",
-      src: "sounds/flip/kenney-switch2.wav"
-    },
-    {
-      id: "file-kenney-click1",
-      name: "클릭 1",
-      desc: "Kenney UI Audio CC0 — click1",
-      src: "sounds/flip/kenney-click1.wav"
+      id: "file-book-place",
+      name: "책 올려놓기",
+      desc: "Kenney RPG Audio CC0 · bookPlace1",
+      src: "sounds/flip/book-place-1.wav"
     }
   ];
 
   var FILE_IDS = FILES.map(function (f) { return f.id; });
-  var pool = {};
+  var buffers = {};
+  var audioCtx = null;
+  var htmlPool = {};
 
   function getMeta(id) {
     for (var i = 0; i < FILES.length; i++) {
@@ -50,17 +37,40 @@
     return null;
   }
 
-  function getAudio(src) {
-    if (!pool[src]) pool[src] = new Audio(src);
-    return pool[src];
+  function ensureCtx() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+    return audioCtx;
   }
 
-  function play(id, toFront) {
-    var meta = getMeta(id);
-    if (!meta) return;
-    var a = getAudio(meta.src);
-    a.volume = toFront ? 0.58 : 0.46;
-    a.playbackRate = toFront ? 1 : 0.9;
+  function loadBuffer(src) {
+    if (buffers[src]) return Promise.resolve(buffers[src]);
+    return fetch(src)
+      .then(function (r) {
+        if (!r.ok) throw new Error("fetch");
+        return r.arrayBuffer();
+      })
+      .then(function (ab) {
+        var ctx = ensureCtx();
+        if (!ctx) throw new Error("no ctx");
+        return ctx.decodeAudioData(ab);
+      })
+      .then(function (buf) {
+        buffers[src] = buf;
+        return buf;
+      });
+  }
+
+  function playHtmlFallback(meta, toFront) {
+    var a = htmlPool[meta.src];
+    if (!a) {
+      a = new Audio(meta.src);
+      htmlPool[meta.src] = a;
+    }
+    a.volume = Math.min(1, (toFront ? 1 : 0.9) * FILE_GAIN * 0.72);
+    a.playbackRate = toFront ? 1 : 0.92;
     try {
       a.currentTime = 0;
     } catch (e) {}
@@ -68,9 +78,34 @@
     if (p && p.catch) p.catch(function () {});
   }
 
+  function play(id, toFront) {
+    var meta = getMeta(id);
+    if (!meta) return;
+    var ctx = ensureCtx();
+    if (!ctx) {
+      playHtmlFallback(meta, toFront);
+      return;
+    }
+    loadBuffer(meta.src)
+      .then(function (buf) {
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = toFront ? 1 : 0.92;
+        var g = ctx.createGain();
+        g.gain.value = (toFront ? 1 : 0.88) * FILE_GAIN;
+        src.connect(g);
+        g.connect(ctx.destination);
+        src.start(0);
+      })
+      .catch(function () {
+        playHtmlFallback(meta, toFront);
+      });
+  }
+
   global.FlipSfxFiles = {
     FILES: FILES,
     FILE_IDS: FILE_IDS,
+    DEFAULT_ID: DEFAULT_ID,
     play: play,
     getMeta: getMeta
   };

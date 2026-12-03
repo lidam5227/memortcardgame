@@ -175,11 +175,16 @@
     soft: presetSoft
   };
 
+  var SYNTH_GAIN = 1.48;
+
   function play(ctx, toFront, presetId) {
     if (!ctx) return;
     var id = presetId || getPreset();
-    if (runners[id]) runners[id](ctx, ctx.destination, !!toFront);
-    else runners[DEFAULT_PRESET](ctx, ctx.destination, !!toFront);
+    var bus = ctx.createGain();
+    bus.gain.value = SYNTH_GAIN;
+    bus.connect(ctx.destination);
+    if (runners[id]) runners[id](ctx, bus, !!toFront);
+    else runners[DEFAULT_PRESET](ctx, bus, !!toFront);
   }
 
   global.FlipSfx = {

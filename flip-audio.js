@@ -16,6 +16,9 @@
       var v = localStorage.getItem(STORAGE_KEY);
       if (v && allIds().indexOf(v) !== -1) return v;
     } catch (e) {}
+    if (global.FlipSfxFiles && global.FlipSfxFiles.DEFAULT_ID) {
+      return global.FlipSfxFiles.DEFAULT_ID;
+    }
     return global.FlipSfx ? global.FlipSfx.DEFAULT_PRESET : "snap";
   }
 

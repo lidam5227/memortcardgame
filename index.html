@@ -749,7 +749,7 @@
       bp.frequency.value = freq;
       bp.Q.value = 1.2;
       const g = audioCtx.createGain();
-      g.gain.value = 0.35;
+      g.gain.value = 0.52;
       src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
       src.start();
     } catch (e) {}
