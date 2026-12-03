@@ -150,29 +150,43 @@
       margin-bottom: 12px;
     }
   @media (max-width: 400px) { .grid-4 { gap: 4px; } }
-    .card-wrap { perspective: 600px; aspect-ratio: 5/7; position: relative; }
-    .match-ok-ring {
-      position: absolute;
+    .card-wrap { perspective: 600px; aspect-ratio: 5/7; }
+    #match-ok-screen {
+      position: fixed;
       inset: 0;
-      z-index: 5;
+      z-index: 120;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.15s ease-out;
+      visibility: hidden;
+      transition: opacity 0.18s ease-out;
     }
-    .match-ok-ring.on { opacity: 1; }
-    .match-ok-dot {
-      width: min(46%, 3.4rem);
-      aspect-ratio: 1;
+    #match-ok-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(59, 56, 51, 0.14);
+    }
+    #match-ok-screen.on {
+      opacity: 1;
+      visibility: visible;
+    }
+    #match-ok-screen .match-ok-annulus {
+      position: relative;
+      z-index: 1;
+      width: min(80vmin, 360px);
+      height: min(80vmin, 360px);
       border-radius: 50%;
-      background: #4caf50;
-      border: 3px solid #2e7d32;
-      box-shadow: 0 0 0 5px rgba(76, 175, 80, 0.38);
+      border: clamp(12px, 3.2vmin, 20px) solid #43a047;
+      box-shadow:
+        0 0 0 clamp(4px, 1.2vmin, 8px) rgba(67, 160, 71, 0.45),
+        0 0 48px rgba(76, 175, 80, 0.35);
+      background: transparent;
     }
     @media (prefers-reduced-motion: reduce) {
-      .match-ok-ring { transition: none; }
+      #match-ok-screen { transition: none; }
     }
     .card-btn {
       width: 100%;
@@ -377,6 +391,9 @@
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="match-ok-screen" aria-hidden="true">
+    <div class="match-ok-annulus" aria-hidden="true"></div>
+  </div>
   <div id="toast" class="toast" role="status"></div>
   <header>
     <h1 class="title-sticker">✏️ 일본어 한글 짝맞추기</h1>
@@ -933,29 +950,22 @@
       btn.appendChild(back);
       btn.appendChild(front);
       btn.addEventListener("click", onCardClick);
-      const ring = document.createElement("div");
-      ring.className = "match-ok-ring";
-      ring.setAttribute("aria-hidden", "true");
-      const dot = document.createElement("span");
-      dot.className = "match-ok-dot";
-      ring.appendChild(dot);
       wrap.appendChild(btn);
-      wrap.appendChild(ring);
       grid.appendChild(wrap);
     });
   }
 
-  function flashPairMatchOk(i0, i1) {
-    const wraps = document.querySelectorAll(".card-wrap");
-    [i0, i1].forEach(function (i) {
-      const ring = wraps[i] && wraps[i].querySelector(".match-ok-ring");
-      if (!ring) return;
-      ring.classList.add("on");
-      if (ring._flashT) clearTimeout(ring._flashT);
-      ring._flashT = setTimeout(function () {
-        ring.classList.remove("on");
-      }, 1000);
-    });
+  var matchOkScreenT = null;
+  function flashMatchOkScreen() {
+    const el = document.getElementById("match-ok-screen");
+    if (!el) return;
+    el.classList.add("on");
+    el.setAttribute("aria-hidden", "false");
+    if (matchOkScreenT) clearTimeout(matchOkScreenT);
+    matchOkScreenT = setTimeout(function () {
+      el.classList.remove("on");
+      el.setAttribute("aria-hidden", "true");
+    }, 1000);
   }
 
   function cardsMatch(a, b) {
@@ -993,7 +1003,7 @@
       session.pairs++;
       btns[i0].classList.add("matched");
       btns[i1].classList.add("matched");
-      flashPairMatchOk(i0, i1);
+      flashMatchOkScreen();
       const w = c0.word;
       const ex = document.getElementById("example-box");
       ex.classList.add("filled");
