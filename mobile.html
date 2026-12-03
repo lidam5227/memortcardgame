@@ -147,7 +147,30 @@
       margin-bottom: 12px;
     }
   @media (max-width: 400px) { .grid-4 { gap: 4px; } }
-    .card-wrap { perspective: 600px; aspect-ratio: 5/7; }
+    .card-wrap { perspective: 600px; aspect-ratio: 5/7; position: relative; }
+    .match-ok-ring {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+    }
+    .match-ok-ring.on { opacity: 1; }
+    .match-ok-dot {
+      width: min(46%, 3.4rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #4caf50;
+      border: 3px solid #2e7d32;
+      box-shadow: 0 0 0 5px rgba(76, 175, 80, 0.38);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .match-ok-ring { transition: none; }
+    }
     .card-btn {
       width: 100%;
       height: 100%;
@@ -907,8 +930,28 @@
       btn.appendChild(back);
       btn.appendChild(front);
       btn.addEventListener("click", onCardClick);
+      const ring = document.createElement("div");
+      ring.className = "match-ok-ring";
+      ring.setAttribute("aria-hidden", "true");
+      const dot = document.createElement("span");
+      dot.className = "match-ok-dot";
+      ring.appendChild(dot);
       wrap.appendChild(btn);
+      wrap.appendChild(ring);
       grid.appendChild(wrap);
+    });
+  }
+
+  function flashPairMatchOk(i0, i1) {
+    const wraps = document.querySelectorAll(".card-wrap");
+    [i0, i1].forEach(function (i) {
+      const ring = wraps[i] && wraps[i].querySelector(".match-ok-ring");
+      if (!ring) return;
+      ring.classList.add("on");
+      if (ring._flashT) clearTimeout(ring._flashT);
+      ring._flashT = setTimeout(function () {
+        ring.classList.remove("on");
+      }, 1000);
     });
   }
 
@@ -947,6 +990,7 @@
       session.pairs++;
       btns[i0].classList.add("matched");
       btns[i1].classList.add("matched");
+      flashPairMatchOk(i0, i1);
       const w = c0.word;
       const ex = document.getElementById("example-box");
       ex.classList.add("filled");
