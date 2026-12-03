@@ -11,16 +11,16 @@
       --paper: #fffdf8;
       --text: #3b3833;
       --border: #4a4640;
-      --sage: #b7cfae;
-      --sky: #a9c5da;
-      --pastel-yellow: #f2dc9b;
+      --sage: #c4ddb9;
+      --sky: #b5d4ec;
+      --pastel-yellow: #f8e8b0;
       --butter: var(--sage);
-      --blush: #efbfb2;
-      --lavender: #cbbfe0;
-      --mint: #a8d5c4;
-      --peach: #f5cfa8;
-      --mauve: #d4b8c9;
-      --pastels: var(--sage), var(--sky), var(--butter), var(--blush), var(--lavender);
+      --blush: #f5c9bc;
+      --lavender: #d5c9ea;
+      --mint: #b8e2d0;
+      --peach: #fad9b4;
+      --mauve: #e0c4d5;
+      --pastels: var(--sage), var(--sky), var(--pastel-yellow), var(--blush), var(--lavender);
       --shadow: 3px 3px 0 var(--border);
       --font: "Paperlogy", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
       --card-front: #fffdf8;
@@ -76,7 +76,7 @@
       font-size: 1.35rem;
       line-height: 1.25;
       color: var(--text);
-      background: rgba(242, 220, 155, 0.9);
+      background: rgba(248, 232, 176, 0.9);
       border: none;
       border-radius: 3px 0 0 3px;
       transform: none;
@@ -150,7 +150,7 @@
     .tab-btn[data-tab="notebook"].active { background: var(--sky); transform: translate(3px, 3px); box-shadow: none; }
     .tab-btn[data-tab="review"].active { background: var(--blush); transform: translate(3px, 3px); box-shadow: none; }
     .tab-btn[data-tab="shuffle"].active { background: var(--lavender); transform: translate(3px, 3px); box-shadow: none; }
-    .tab-btn[data-tab="wordbook"].active { background: var(--butter); transform: translate(3px, 3px); box-shadow: none; }
+    .tab-btn[data-tab="wordbook"].active { background: var(--pastel-yellow); transform: translate(3px, 3px); box-shadow: none; }
     .panel { display: none; }
     .panel.active { display: block; }
     .btn {
@@ -222,7 +222,7 @@
       width: min(80vmin, 360px);
       height: min(80vmin, 360px);
       border-radius: 50%;
-      border: clamp(12px, 3.2vmin, 20px) solid #b7cfae;
+      border: clamp(12px, 3.2vmin, 20px) solid var(--sage);
       box-shadow: none;
       background: transparent;
     }
@@ -245,7 +245,7 @@
     }
     .card-btn.flipped { transform: rotateY(180deg); }
     .card-btn.matched { pointer-events: none; }
-    .card-btn.matched .card-face.front { background: #c8e6c0; border-color: #2d6a2d; }
+    .card-btn.matched .card-face.front { background: #d4edd0; border-color: #3a7a3a; }
     .card-face {
       position: absolute; inset: 0;
       backface-visibility: hidden;
@@ -276,7 +276,7 @@
     .quiz-choices { display: grid; gap: 8px; margin: 12px 0; }
     .choice-btn { font-family: inherit; font-size: 1rem; padding: 12px; border: 3px solid var(--border); background: var(--paper); box-shadow: var(--shadow); cursor: pointer; }
     .choice-btn:disabled { cursor: default; }
-    .choice-btn.correct { background: #b7e4b7; }
+    .choice-btn.correct { background: #c8efc8; }
     .choice-btn.wrong-pick { background: var(--blush); }
     .quiz-exercise { min-height: 108px; border-style: solid; font-size: 1rem; }
     .quiz-sentence { font-size: 1.05rem; line-height: 1.55; margin-bottom: 6px; }
@@ -294,7 +294,7 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 1000;
-      background: var(--butter);
+      background: var(--pastel-yellow);
       border: 3px solid var(--border);
       box-shadow: 4px 4px 0 var(--border);
       padding: 12px 20px;
@@ -427,7 +427,7 @@
     }
     .wb-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .wb-filter .btn { margin: 0; flex: 1; min-width: 4.5rem; font-size: 0.82rem; padding: 8px 6px; }
-    .wb-filter .btn.wb-on { background: var(--butter); }
+    .wb-filter .btn.wb-on { background: var(--pastel-yellow); }
     .wb-entry {
       border: 2px solid var(--border);
       background: var(--paper);
@@ -868,7 +868,7 @@
     const ctx = canvas.getContext("2d");
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const colors = ["#b7cfae", "#a9c5da", "#f2dc9b", "#efbfb2", "#cbbfe0", "#e8dcc8"];
+    const colors = ["#c4ddb9", "#b5d4ec", "#f8e8b0", "#f5c9bc", "#d5c9ea", "#e8dcc8"];
     const parts = [];
     const w = canvas.width, h = canvas.height;
     for (let i = 0; i < 140; i++) {
