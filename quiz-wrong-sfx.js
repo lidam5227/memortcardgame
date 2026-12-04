@@ -36,6 +36,10 @@
   function getPreset() {
     try {
       var v = localStorage.getItem(STORAGE_KEY);
+      if (v === "quiz-error-001") {
+        localStorage.setItem(STORAGE_KEY, DEFAULT_ID);
+        return DEFAULT_ID;
+      }
       if (v && FILE_IDS.indexOf(v) !== -1) return v;
     } catch (e) {}
     return DEFAULT_ID;
