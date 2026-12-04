@@ -2,16 +2,16 @@
   "use strict";
 
   var STORAGE_KEY = "quizWrongSfxPreset";
-  var DEFAULT_ID = "quiz-error-001";
+  var DEFAULT_ID = "quiz-error-007";
   var GAIN = 0.95;
   var NONE_ID = "quiz-wrong-none";
 
   var FILES = [
     {
-      id: "quiz-error-001",
-      name: "이중 비프 (부·부)",
-      desc: "Kenney Interface CC0 · error_001",
-      src: "sounds/quiz-wrong/error_001.wav"
+      id: "quiz-error-007",
+      name: "짧은 저음 부저",
+      desc: "Kenney Interface CC0 · error_007",
+      src: "sounds/quiz-wrong/error_007.wav"
     },
     {
       id: NONE_ID,
