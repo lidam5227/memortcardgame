@@ -565,6 +565,7 @@
   <script src="flip-sfx-files.js"></script>
   <script src="flip-audio.js"></script>
   <script src="match-ok-sfx.js"></script>
+  <script src="quiz-wrong-sfx.js"></script>
   <script src="game-mute.js"></script>
   <script src="round-clap-sfx.js"></script>
   <script src="study-stats.js"></script>
@@ -985,7 +986,10 @@
       } catch (e) {}
       return;
     }
-    noiseBurst(90, 900, 0.45);
+    try {
+      ensureAudio();
+      if (window.QuizWrongSfx) QuizWrongSfx.play();
+    } catch (e) {}
   }
   function playChime() {
     try {
