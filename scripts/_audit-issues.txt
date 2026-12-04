@@ -1,0 +1,3 @@
+﻿KANJI KUN=ON?: 門 = もん
+KANJI KUN=ON?: 準 = じゅん
+KANJI KUN=ON?: 感 = かん
