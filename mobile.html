@@ -978,7 +978,14 @@
   }
   function playQuiz(ok) {
     if (window.GameMute && GameMute.isMuted()) return;
-    noiseBurst(90, ok ? 2400 : 900, 0.45);
+    if (ok) {
+      try {
+        ensureAudio();
+        if (window.MatchOkSfx) MatchOkSfx.play();
+      } catch (e) {}
+      return;
+    }
+    noiseBurst(90, 900, 0.45);
   }
   function playChime() {
     try {
