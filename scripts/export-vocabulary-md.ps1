@@ -45,6 +45,7 @@ $lines = New-Object System.Collections.Generic.List[string]
 [void]$lines.Add("")
 [void]$lines.Add("메모리 카드 게임 [`words-data.js`](../words-data.js)과 동기화된 단어 목록입니다.")
 [void]$lines.Add("한자별 훈독·음독은 [`kanji-lexicon.js`](../kanji-lexicon.js)·[`kanji-lexicon-ext.js`](../kanji-lexicon-ext.js) 기준입니다.")
+[void]$lines.Add("**—** = 해당 훈독/음독이 없거나 일반적으로 쓰이지 않음 (임의로 채우지 않음).")
 [void]$lines.Add("")
 [void]$lines.Add("---")
 [void]$lines.Add("")
