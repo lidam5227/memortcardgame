@@ -1,0 +1,4 @@
+﻿REVIEW 犬: on けん is not standard Joyo on (use —) | kun=いぬ on=—
+REVIEW 案: kun つくえ: 案≠机; verify | kun=つくえ on=あん
+REVIEW 発: kun た is rare/archaic (consider —) | kun=た on=はつ
+REVIEW 場: kun ば is dubious as primary kun (usually —) | kun=ば on=じょう
