@@ -1619,21 +1619,18 @@
     document.getElementById("stats-confirm").hidden = false;
   }
   function resetWrongWordRecords() {
-    Object.keys(ST).forEach(function (k) {
-      if (ST[k] === "ng") delete ST[k];
-    });
-    Object.keys(SR).forEach(function (k) {
-      if (SR[k] === "ng") delete SR[k];
-    });
+    ST = {};
+    SR = {};
     CNT = {};
     CR = {};
+    maxGrade = 0;
     if (window.StudyStats) StudyStats.resetWrongRecords();
     saveAll();
     updateHeader(true);
     renderNotebook();
     renderReview();
     if (window.StudyStats) StudyStats.render(document.getElementById("stats-body"), CNT, CR);
-    showToast("틀린 단어 기록을 초기화했어요");
+    showToast("틀린·맞힌 단어 기록을 초기화했어요");
   }
   function openStatsPanel() {
     var ov = document.getElementById("stats-overlay");
