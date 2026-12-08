@@ -280,12 +280,13 @@
       cursor: pointer;
       position: relative;
       transform-style: preserve-3d;
+      transform: rotateY(180deg);
       transition: transform 0.45s;
     }
     @media (prefers-reduced-motion: reduce) {
       .card-btn { transition: none; }
     }
-    .card-btn.flipped { transform: rotateY(180deg); }
+    .card-btn.flipped { transform: rotateY(0deg); }
     .card-btn.matched { pointer-events: none; }
     .card-btn.matched .card-face.front { background: #d4edd0; border-color: #3a7a3a; }
     .card-face {
